@@ -55,12 +55,14 @@ export const profileEditSchema = z.object({
   preferred_learning_method: z.enum(['Online', 'On Campus', 'Both']),
 })
 
-const uuidString = (msg: string) =>
-  z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, msg)
+const entityIdString = (msg: string) =>
+  z
+    .string()
+    .regex(/^([1-9]\d*|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i, msg)
 
 export const skillFormSchema = z.object({
   title: z.string().trim().min(3, 'Skill title must be at least 3 characters').max(100),
-  category_id: uuidString('Please choose a skill category'),
+  category_id: entityIdString('Please choose a skill category'),
   description: z.string().trim().min(15, 'Description must be at least 15 characters').max(1500),
   skill_level: z.enum(['Beginner', 'Intermediate', 'Advanced']),
   teaching_method: z.enum(['Online', 'On Campus', 'Both']),
@@ -83,7 +85,7 @@ export const learningRequestSchema = z.object({
 })
 
 export const sessionSchema = z.object({
-  connection_id: uuidString('Select a connection'),
+  connection_id: entityIdString('Select a connection'),
   scheduled_date: z.string().min(1, 'Pick a session date'),
   scheduled_time: z.string().trim().min(2, 'Specify a time (e.g., 4:00 PM)').max(40),
   notes: z.string().trim().max(500).optional().or(z.literal('')),

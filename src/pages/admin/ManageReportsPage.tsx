@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, X } from 'lucide-react'
 import { useToast } from '../../context/ToastContext'
 import { getAllReports, updateReportStatus } from '../../services/adminService'
-import type { ReportStatus } from '../../types/database'
+import type { EntityId, ReportStatus } from '../../types/database'
 import { formatDate, getErrorMessage } from '../../utils/format'
 import { Badge, statusBadgeVariant } from '../../components/common/Badge'
 import { Button } from '../../components/common/Button'
@@ -19,7 +19,7 @@ export function ManageReportsPage() {
     queryFn: () => getAllReports(statusFilter),
   })
 
-  async function handleStatus(id: string, status: ReportStatus) {
+  async function handleStatus(id: EntityId, status: ReportStatus) {
     try {
       await updateReportStatus(id, status)
       queryClient.invalidateQueries({ queryKey: ['admin-reports'] })

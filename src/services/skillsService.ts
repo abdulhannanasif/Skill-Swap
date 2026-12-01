@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase'
 import type {
   AvailabilityOption,
+  EntityId,
   ExchangeType,
   Skill,
   SkillCategory,
@@ -128,7 +129,7 @@ export async function exploreSkills(
   }
 }
 
-export async function getSkillById(skillId: string): Promise<Skill | null> {
+export async function getSkillById(skillId: EntityId): Promise<Skill | null> {
   const { data, error } = await supabase
     .from('skills')
     .select('*, profile:public_profiles(*), category:skill_categories(*)')
@@ -151,7 +152,7 @@ export async function getMySkills(userId: string): Promise<Skill[]> {
   return (data ?? []) as Skill[]
 }
 
-export async function getSkillsByProfileId(profileId: string): Promise<Skill[]> {
+export async function getSkillsByProfileId(profileId: EntityId): Promise<Skill[]> {
   const { data, error } = await supabase
     .from('skills')
     .select('*, profile:public_profiles(*), category:skill_categories(*)')
@@ -164,7 +165,7 @@ export async function getSkillsByProfileId(profileId: string): Promise<Skill[]> 
 }
 
 export interface UpsertSkillInput {
-  category_id: string
+  category_id: EntityId
   title: string
   description: string
   skill_level: SkillLevel
@@ -181,7 +182,7 @@ export interface UpsertSkillInput {
 
 export async function createSkill(
   userId: string,
-  profileId: string,
+  profileId: EntityId,
   input: UpsertSkillInput
 ): Promise<Skill> {
   const { data, error } = await supabase
@@ -199,7 +200,7 @@ export async function createSkill(
 }
 
 export async function updateSkill(
-  skillId: string,
+  skillId: EntityId,
   input: Partial<UpsertSkillInput>
 ): Promise<Skill> {
   const { data, error } = await supabase
@@ -213,7 +214,7 @@ export async function updateSkill(
   return data as Skill
 }
 
-export async function deleteSkill(skillId: string): Promise<void> {
+export async function deleteSkill(skillId: EntityId): Promise<void> {
   const { error } = await supabase.from('skills').delete().eq('id', skillId)
   if (error) throw new Error(error.message)
 }

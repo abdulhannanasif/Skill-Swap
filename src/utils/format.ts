@@ -1,3 +1,11 @@
+export function sameId(
+  a: string | number | null | undefined,
+  b: string | number | null | undefined
+): boolean {
+  if (a === null || a === undefined || b === null || b === undefined) return false
+  return String(a) === String(b)
+}
+
 export function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean)
   if (parts.length === 0) return 'SS'

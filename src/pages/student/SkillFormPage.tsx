@@ -69,7 +69,7 @@ export function SkillFormPage() {
     if (existingSkill) {
       reset({
         title: existingSkill.title,
-        category_id: existingSkill.category_id,
+        category_id: String(existingSkill.category_id),
         description: existingSkill.description,
         skill_level: existingSkill.skill_level,
         teaching_method: existingSkill.teaching_method,

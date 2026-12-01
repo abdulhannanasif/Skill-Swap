@@ -9,8 +9,8 @@ import {
   getSentRequests,
   respondToLearningRequest,
 } from '../../services/requestsService'
-import type { RequestStatus } from '../../types/database'
-import { getErrorMessage } from '../../utils/format'
+import type { EntityId, RequestStatus } from '../../types/database'
+import { getErrorMessage, sameId } from '../../utils/format'
 import { Avatar } from '../../components/common/Avatar'
 import { Badge, statusBadgeVariant } from '../../components/common/Badge'
 import { Button } from '../../components/common/Button'
@@ -30,7 +30,7 @@ export function MyLearningPage() {
   const toast = useToast()
   const queryClient = useQueryClient()
   const [filter, setFilter] = useState<RequestStatus | 'all'>('all')
-  const [busyId, setBusyId] = useState<string | null>(null)
+  const [busyId, setBusyId] = useState<EntityId | null>(null)
 
   const { data: sent = [], isLoading, error, refetch } = useQuery({
     queryKey: ['sent-requests', user?.id],
@@ -46,7 +46,7 @@ export function MyLearningPage() {
 
   const filtered = sent.filter((r) => (filter === 'all' ? true : r.status === filter))
 
-  async function handleAction(requestId: string, action: 'cancel' | 'complete') {
+  async function handleAction(requestId: EntityId, action: 'cancel' | 'complete') {
     setBusyId(requestId)
     try {
       await respondToLearningRequest(requestId, action)
@@ -111,7 +111,7 @@ export function MyLearningPage() {
       ) : (
         <div className="space-y-4">
           {filtered.map((req) => {
-            const matchingConn = connections.find((c) => c.request_id === req.id)
+            const matchingConn = connections.find((c) => sameId(c.request_id, req.id))
             return (
               <div
                 key={req.id}
@@ -145,7 +145,7 @@ export function MyLearningPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      loading={busyId === req.id}
+                      loading={sameId(busyId, req.id)}
                       onClick={() => handleAction(req.id, 'cancel')}
                     >
                       Cancel Request
@@ -168,7 +168,7 @@ export function MyLearningPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        loading={busyId === req.id}
+                        loading={sameId(busyId, req.id)}
                         onClick={() => handleAction(req.id, 'complete')}
                       >
                         <CheckCircle2 className="h-4 w-4 text-emerald-600" />

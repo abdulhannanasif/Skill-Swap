@@ -27,8 +27,13 @@ import {
 } from '../../services/profileService'
 import { getConnectionBetween, getMyConnections } from '../../services/requestsService'
 import { getCategories, getSkillsByProfileId } from '../../services/skillsService'
-import { SKILL_LEVELS, type SkillLevel } from '../../types/database'
-import { calculateProfileCompletion, formatDate, getErrorMessage } from '../../utils/format'
+import { SKILL_LEVELS, type EntityId, type SkillLevel } from '../../types/database'
+import {
+  calculateProfileCompletion,
+  formatDate,
+  getErrorMessage,
+  sameId,
+} from '../../utils/format'
 import { Avatar } from '../../components/common/Avatar'
 import { Badge } from '../../components/common/Badge'
 import { Button } from '../../components/common/Button'
@@ -41,7 +46,7 @@ export function ProfilePage() {
   const toast = useToast()
   const queryClient = useQueryClient()
 
-  const isViewingOwn = !profileId || profileId === myProfile?.id
+  const isViewingOwn = !profileId || sameId(profileId, myProfile?.id)
 
   const [newInterestName, setNewInterestName] = useState('')
   const [newInterestCategory, setNewInterestCategory] = useState('')
@@ -120,7 +125,7 @@ export function ProfilePage() {
     }
   }
 
-  async function handleRemoveInterest(id: string) {
+  async function handleRemoveInterest(id: EntityId) {
     try {
       await deleteLearningSkill(id)
       queryClient.invalidateQueries({ queryKey: ['learning-skills', user?.id] })

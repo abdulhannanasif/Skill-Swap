@@ -10,7 +10,8 @@ import {
   respondToLearningRequest,
 } from '../../services/requestsService'
 import { getMySkills } from '../../services/skillsService'
-import { getErrorMessage } from '../../utils/format'
+import type { EntityId } from '../../types/database'
+import { getErrorMessage, sameId } from '../../utils/format'
 import { Avatar } from '../../components/common/Avatar'
 import { Badge, statusBadgeVariant } from '../../components/common/Badge'
 import { Button } from '../../components/common/Button'
@@ -22,7 +23,7 @@ export function MyTeachingPage() {
   const toast = useToast()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [busyId, setBusyId] = useState<string | null>(null)
+  const [busyId, setBusyId] = useState<EntityId | null>(null)
 
   const { data: mySkills = [], isLoading: loadingSkills } = useQuery({
     queryKey: ['my-skills', user?.id],
@@ -43,7 +44,7 @@ export function MyTeachingPage() {
   })
 
   async function handleAction(
-    requestId: string,
+    requestId: EntityId,
     action: 'accept' | 'reject' | 'complete'
   ) {
     setBusyId(requestId)
@@ -177,7 +178,7 @@ export function MyTeachingPage() {
         ) : (
           <div className="space-y-3">
             {received.map((req) => {
-              const matchingConn = connections.find((c) => c.request_id === req.id)
+              const matchingConn = connections.find((c) => sameId(c.request_id, req.id))
               return (
                 <div
                   key={req.id}
@@ -209,7 +210,7 @@ export function MyTeachingPage() {
                       <>
                         <Button
                           size="sm"
-                          loading={busyId === req.id}
+                          loading={sameId(busyId, req.id)}
                           onClick={() => handleAction(req.id, 'accept')}
                         >
                           <Check className="h-4 w-4" />
@@ -243,7 +244,7 @@ export function MyTeachingPage() {
                         <Button
                           size="sm"
                           variant="outline"
-                          loading={busyId === req.id}
+                          loading={sameId(busyId, req.id)}
                           onClick={() => handleAction(req.id, 'complete')}
                         >
                           <CheckCircle2 className="h-4 w-4 text-emerald-600" />

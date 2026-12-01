@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase'
-import type { ReportEntityType } from '../types/database'
+import type { EntityId, ReportEntityType } from '../types/database'
 
 export async function submitContactMessage(input: {
   name: string
@@ -22,7 +22,7 @@ export async function submitContactMessage(input: {
 export async function submitReport(input: {
   reporterId: string
   entityType: ReportEntityType
-  entityId: string
+  entityId: EntityId
   reason: string
   description?: string
 }): Promise<void> {

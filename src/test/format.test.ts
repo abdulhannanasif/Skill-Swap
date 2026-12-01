@@ -3,9 +3,18 @@ import {
   calculateProfileCompletion,
   getErrorMessage,
   getInitials,
+  sameId,
 } from '../utils/format'
 
 describe('Formatting & Profile Helpers', () => {
+  it('compares entity IDs safely across numbers and strings', () => {
+    expect(sameId(1, '1')).toBe(true)
+    expect(sameId('42', 42)).toBe(true)
+    expect(sameId(1, 2)).toBe(false)
+    expect(sameId(null, '1')).toBe(false)
+    expect(sameId(1, undefined)).toBe(false)
+  })
+
   it('computes clean student initials', () => {
     expect(getInitials('Ahmed Hassan')).toBe('AH')
     expect(getInitials('Sara')).toBe('SA')

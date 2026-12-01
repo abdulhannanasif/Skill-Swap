@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase'
-import type { NotificationItem } from '../types/database'
+import type { EntityId, NotificationItem } from '../types/database'
 
 export async function getNotifications(userId: string, limit = 40): Promise<NotificationItem[]> {
   const { data, error } = await supabase
@@ -24,7 +24,7 @@ export async function getUnreadNotificationCount(userId: string): Promise<number
   return count ?? 0
 }
 
-export async function markNotificationRead(notificationId: string): Promise<void> {
+export async function markNotificationRead(notificationId: EntityId): Promise<void> {
   const { error } = await supabase
     .from('notifications')
     .update({ is_read: true })

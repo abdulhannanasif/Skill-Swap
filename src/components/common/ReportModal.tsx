@@ -3,14 +3,14 @@ import { Flag, X } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { submitReport } from '../../services/contactAndReportsService'
-import type { ReportEntityType } from '../../types/database'
+import type { EntityId, ReportEntityType } from '../../types/database'
 import { getErrorMessage } from '../../utils/format'
 import { Button } from './Button'
 
 interface ReportModalProps {
   open: boolean
   entityType: ReportEntityType
-  entityId: string
+  entityId: EntityId
   entityLabel?: string
   onClose: () => void
 }

@@ -11,8 +11,8 @@ import {
   getMySessions,
   updateSessionStatus,
 } from '../../services/sessionsService'
-import type { Connection, SessionStatus } from '../../types/database'
-import { formatDate, getErrorMessage } from '../../utils/format'
+import type { Connection, EntityId, SessionStatus } from '../../types/database'
+import { formatDate, getErrorMessage, sameId } from '../../utils/format'
 import { sessionSchema } from '../../utils/validators'
 import { Badge, statusBadgeVariant } from './Badge'
 import { Button } from './Button'
@@ -48,7 +48,7 @@ export function SessionCoordinator({
 
   async function onSubmit(values: SessionValues) {
     if (!user) return
-    const selectedConn = activeConnections.find((c) => c.id === values.connection_id)
+    const selectedConn = activeConnections.find((c) => sameId(c.id, values.connection_id))
     try {
       await createSession({
         connection_id: values.connection_id,
@@ -67,7 +67,7 @@ export function SessionCoordinator({
     }
   }
 
-  async function handleStatusChange(sessionId: string, status: SessionStatus) {
+  async function handleStatusChange(sessionId: EntityId, status: SessionStatus) {
     try {
       await updateSessionStatus(sessionId, status)
       queryClient.invalidateQueries({ queryKey: ['my-sessions', user?.id] })
@@ -177,7 +177,7 @@ export function SessionCoordinator({
           </p>
         ) : (
           sessions.map((session) => {
-            const conn = connections.find((c) => c.id === session.connection_id)
+            const conn = connections.find((c) => sameId(c.id, session.connection_id))
             return (
               <div
                 key={session.id}

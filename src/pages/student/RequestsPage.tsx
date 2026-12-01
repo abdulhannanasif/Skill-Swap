@@ -9,7 +9,8 @@ import {
   getSentRequests,
   respondToLearningRequest,
 } from '../../services/requestsService'
-import { formatRelativeTime, getErrorMessage } from '../../utils/format'
+import type { EntityId } from '../../types/database'
+import { formatRelativeTime, getErrorMessage, sameId } from '../../utils/format'
 import { Avatar } from '../../components/common/Avatar'
 import { Badge, statusBadgeVariant } from '../../components/common/Badge'
 import { Button } from '../../components/common/Button'
@@ -21,7 +22,7 @@ export function RequestsPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [tab, setTab] = useState<'received' | 'sent'>('received')
-  const [busyId, setBusyId] = useState<string | null>(null)
+  const [busyId, setBusyId] = useState<EntityId | null>(null)
 
   const {
     data: received = [],
@@ -44,7 +45,7 @@ export function RequestsPage() {
   })
 
   async function handleAction(
-    requestId: string,
+    requestId: EntityId,
     action: 'accept' | 'reject' | 'cancel' | 'complete'
   ) {
     setBusyId(requestId)
@@ -191,7 +192,7 @@ export function RequestsPage() {
                     <>
                       <Button
                         size="sm"
-                        loading={busyId === req.id}
+                        loading={sameId(busyId, req.id)}
                         onClick={() => handleAction(req.id, 'accept')}
                       >
                         <Check className="h-4 w-4" />
@@ -200,7 +201,7 @@ export function RequestsPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        disabled={busyId === req.id}
+                        disabled={sameId(busyId, req.id)}
                         onClick={() => handleAction(req.id, 'reject')}
                         className="text-rose-600 hover:bg-rose-50"
                       >
@@ -282,7 +283,7 @@ export function RequestsPage() {
                   <Button
                     size="sm"
                     variant="outline"
-                    loading={busyId === req.id}
+                    loading={sameId(busyId, req.id)}
                     onClick={() => handleAction(req.id, 'cancel')}
                   >
                     Cancel Request

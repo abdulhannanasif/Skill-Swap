@@ -3,8 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, MailOpen, X } from 'lucide-react'
 import { useToast } from '../../context/ToastContext'
 import { getAllContactMessages, updateContactMessageStatus } from '../../services/adminService'
-import type { ContactMessage, ContactStatus } from '../../types/database'
-import { formatDate, getErrorMessage } from '../../utils/format'
+import type { ContactMessage, ContactStatus, EntityId } from '../../types/database'
+import { formatDate, getErrorMessage, sameId } from '../../utils/format'
 import { Badge, statusBadgeVariant } from '../../components/common/Badge'
 import { Button } from '../../components/common/Button'
 import { ErrorBanner } from '../../components/common/Feedback'
@@ -20,12 +20,12 @@ export function ContactMessagesPage() {
     queryFn: () => getAllContactMessages(statusFilter),
   })
 
-  async function handleStatus(id: string, status: ContactStatus) {
+  async function handleStatus(id: EntityId, status: ContactStatus) {
     try {
       await updateContactMessageStatus(id, status)
       queryClient.invalidateQueries({ queryKey: ['admin-contact-messages'] })
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] })
-      if (selected?.id === id) {
+      if (sameId(selected?.id, id) && selected) {
         setSelected({ ...selected, status })
       }
       toast.success(`Message marked as ${status}`)

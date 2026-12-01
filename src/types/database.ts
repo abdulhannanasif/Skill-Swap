@@ -1,3 +1,5 @@
+export type EntityId = string | number
+
 export type UserRole = 'student' | 'admin'
 export type SkillLevel = 'Beginner' | 'Intermediate' | 'Advanced'
 export type TeachingMethod = 'Online' | 'On Campus' | 'Both'
@@ -51,7 +53,7 @@ export const POST_TYPES: readonly PostType[] = [
 ]
 
 export interface Profile {
-  id: string
+  id: EntityId
   user_id: string | null
   full_name: string
   email?: string
@@ -71,7 +73,7 @@ export interface Profile {
 }
 
 export interface PublicProfile {
-  id: string
+  id: EntityId
   user_id: string | null
   full_name: string
   university: string
@@ -89,7 +91,7 @@ export interface PublicProfile {
 }
 
 export interface SkillCategory {
-  id: string
+  id: EntityId
   name: string
   slug: string
   description: string
@@ -98,10 +100,10 @@ export interface SkillCategory {
 }
 
 export interface Skill {
-  id: string
+  id: EntityId
   user_id: string | null
-  profile_id: string
-  category_id: string
+  profile_id: EntityId
+  category_id: EntityId
   title: string
   description: string
   skill_level: SkillLevel
@@ -121,9 +123,9 @@ export interface Skill {
 }
 
 export interface LearningSkill {
-  id: string
+  id: EntityId
   user_id: string
-  category_id: string | null
+  category_id: EntityId | null
   skill_name: string
   proficiency_target: SkillLevel
   created_at: string
@@ -131,9 +133,9 @@ export interface LearningSkill {
 }
 
 export interface LearningRequest {
-  id: string
+  id: EntityId
   learner_id: string
-  skill_id: string
+  skill_id: EntityId
   teacher_id: string
   message: string
   preferred_method: TeachingMethod
@@ -148,22 +150,22 @@ export interface LearningRequest {
 }
 
 export interface Connection {
-  id: string
+  id: EntityId
   user_a: string
   user_b: string
-  skill_id: string | null
-  request_id: string | null
+  skill_id: EntityId | null
+  request_id: EntityId | null
   status: ConnectionStatus
   created_at: string
   skill?: Pick<Skill, 'id' | 'title' | 'teaching_method'> | null
   other_profile?: PublicProfile
-  conversation_id?: string | null
+  conversation_id?: EntityId | null
 }
 
 export interface LearningSession {
-  id: string
-  connection_id: string
-  skill_id: string | null
+  id: EntityId
+  connection_id: EntityId
+  skill_id: EntityId | null
   created_by: string
   scheduled_date: string
   scheduled_time: string
@@ -176,13 +178,13 @@ export interface LearningSession {
 }
 
 export interface ConversationMeta {
-  id: string
-  connection_id: string
+  id: EntityId
+  connection_id: EntityId
   connection_status: ConnectionStatus
-  skill_id: string | null
+  skill_id: EntityId | null
   skill_title: string
   other_user_id: string
-  other_profile_id: string | null
+  other_profile_id: EntityId | null
   other_full_name: string
   other_avatar_url: string
   other_university: string
@@ -195,8 +197,8 @@ export interface ConversationMeta {
 }
 
 export interface Message {
-  id: string
-  conversation_id: string
+  id: EntityId
+  conversation_id: EntityId
   sender_id: string
   message_text: string
   read_at: string | null
@@ -204,13 +206,13 @@ export interface Message {
 }
 
 export interface Post {
-  id: string
+  id: EntityId
   user_id: string | null
-  profile_id: string
+  profile_id: EntityId
   content: string
   image_url: string
   post_type: PostType
-  related_skill_id: string | null
+  related_skill_id: EntityId | null
   created_at: string
   updated_at: string
   profile?: PublicProfile
@@ -221,11 +223,11 @@ export interface Post {
 }
 
 export interface PostComment {
-  id: string
-  post_id: string
+  id: EntityId
+  post_id: EntityId
   user_id: string
-  profile_id: string
-  parent_comment_id: string | null
+  profile_id: EntityId
+  parent_comment_id: EntityId | null
   content: string
   created_at: string
   updated_at: string
@@ -233,20 +235,20 @@ export interface PostComment {
 }
 
 export interface NotificationItem {
-  id: string
+  id: EntityId
   user_id: string
   actor_id: string | null
   type: NotificationType
   title: string
   message: string
-  related_entity_id: string | null
+  related_entity_id: EntityId | null
   related_route: string
   is_read: boolean
   created_at: string
 }
 
 export interface ContactMessage {
-  id: string
+  id: EntityId
   name: string
   email: string
   subject: string
@@ -257,10 +259,10 @@ export interface ContactMessage {
 }
 
 export interface ContentReport {
-  id: string
+  id: EntityId
   reporter_id: string
   entity_type: ReportEntityType
-  entity_id: string
+  entity_id: EntityId
   reason: string
   description: string
   status: ReportStatus

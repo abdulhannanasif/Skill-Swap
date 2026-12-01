@@ -4,6 +4,7 @@ import type {
   ContactMessage,
   ContactStatus,
   ContentReport,
+  EntityId,
   LearningRequest,
   Post,
   PostComment,
@@ -66,12 +67,12 @@ export async function getAllSkillsAdmin(search = '', status = ''): Promise<Skill
   return (data ?? []) as Skill[]
 }
 
-export async function adminUpdateSkillStatus(skillId: string, status: SkillStatus): Promise<void> {
+export async function adminUpdateSkillStatus(skillId: EntityId, status: SkillStatus): Promise<void> {
   const { error } = await supabase.from('skills').update({ status }).eq('id', skillId)
   if (error) throw new Error(error.message)
 }
 
-export async function adminDeleteSkill(skillId: string): Promise<void> {
+export async function adminDeleteSkill(skillId: EntityId): Promise<void> {
   const { error } = await supabase.from('skills').delete().eq('id', skillId)
   if (error) throw new Error(error.message)
 }
@@ -125,12 +126,12 @@ export async function getAllCommentsAdmin(): Promise<PostComment[]> {
   return (data ?? []) as PostComment[]
 }
 
-export async function adminDeletePost(postId: string): Promise<void> {
+export async function adminDeletePost(postId: EntityId): Promise<void> {
   const { error } = await supabase.from('posts').delete().eq('id', postId)
   if (error) throw new Error(error.message)
 }
 
-export async function adminDeleteComment(commentId: string): Promise<void> {
+export async function adminDeleteComment(commentId: EntityId): Promise<void> {
   const { error } = await supabase.from('post_comments').delete().eq('id', commentId)
   if (error) throw new Error(error.message)
 }
@@ -148,7 +149,7 @@ export async function getAllReports(status = ''): Promise<ContentReport[]> {
 }
 
 export async function updateReportStatus(
-  reportId: string,
+  reportId: EntityId,
   status: ReportStatus,
   resolutionNotes = ''
 ): Promise<void> {
@@ -172,7 +173,7 @@ export async function getAllContactMessages(status = ''): Promise<ContactMessage
 }
 
 export async function updateContactMessageStatus(
-  id: string,
+  id: EntityId,
   status: ContactStatus,
   adminNotes = ''
 ): Promise<void> {

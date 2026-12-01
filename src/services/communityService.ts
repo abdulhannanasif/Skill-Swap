@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase'
-import type { Post, PostComment, PostType } from '../types/database'
+import type { EntityId, Post, PostComment, PostType } from '../types/database'
 
 export interface FetchPostsParams {
   search?: string
@@ -15,13 +15,13 @@ export interface FetchPostsResult {
 }
 
 interface RawPostRow {
-  id: string
+  id: EntityId
   user_id: string | null
-  profile_id: string
+  profile_id: EntityId
   content: string
   image_url: string
   post_type: PostType
-  related_skill_id: string | null
+  related_skill_id: EntityId | null
   created_at: string
   updated_at: string
   profile?: Post['profile']
@@ -43,23 +43,28 @@ async function hydratePosts(rawPosts: RawPostRow[], currentUserId?: string): Pro
   const likeCountMap = new Map<string, number>()
   const likedByMeSet = new Set<string>()
   for (const like of likesRes.data ?? []) {
-    likeCountMap.set(like.post_id, (likeCountMap.get(like.post_id) ?? 0) + 1)
+    const key = String(like.post_id)
+    likeCountMap.set(key, (likeCountMap.get(key) ?? 0) + 1)
     if (currentUserId && like.user_id === currentUserId) {
-      likedByMeSet.add(like.post_id)
+      likedByMeSet.add(key)
     }
   }
 
   const commentCountMap = new Map<string, number>()
   for (const comment of commentsRes.data ?? []) {
-    commentCountMap.set(comment.post_id, (commentCountMap.get(comment.post_id) ?? 0) + 1)
+    const key = String(comment.post_id)
+    commentCountMap.set(key, (commentCountMap.get(key) ?? 0) + 1)
   }
 
-  return rawPosts.map((p) => ({
-    ...p,
-    like_count: likeCountMap.get(p.id) ?? 0,
-    comment_count: commentCountMap.get(p.id) ?? 0,
-    liked_by_me: likedByMeSet.has(p.id),
-  }))
+  return rawPosts.map((p) => {
+    const key = String(p.id)
+    return {
+      ...p,
+      like_count: likeCountMap.get(key) ?? 0,
+      comment_count: commentCountMap.get(key) ?? 0,
+      liked_by_me: likedByMeSet.has(key),
+    }
+  })
 }
 
 export async function getPosts(params: FetchPostsParams = {}): Promise<FetchPostsResult> {
@@ -120,11 +125,11 @@ export async function getPostsByUserId(userId: string, currentUserId?: string): 
 
 export async function createPost(input: {
   userId: string
-  profileId: string
+  profileId: EntityId
   content: string
   postType: PostType
   imageUrl?: string
-  relatedSkillId?: string | null
+  relatedSkillId?: EntityId | null
 }): Promise<Post> {
   const { data, error } = await supabase
     .from('posts')
@@ -149,11 +154,11 @@ export async function createPost(input: {
 }
 
 export async function updatePost(
-  postId: string,
+  postId: EntityId,
   updates: {
     content: string
     post_type: PostType
-    related_skill_id?: string | null
+    related_skill_id?: EntityId | null
   }
 ): Promise<void> {
   const { error } = await supabase
@@ -168,13 +173,13 @@ export async function updatePost(
   if (error) throw new Error(error.message)
 }
 
-export async function deletePost(postId: string): Promise<void> {
+export async function deletePost(postId: EntityId): Promise<void> {
   const { error } = await supabase.from('posts').delete().eq('id', postId)
   if (error) throw new Error(error.message)
 }
 
 export async function togglePostLike(
-  postId: string,
+  postId: EntityId,
   userId: string,
   currentlyLiked: boolean
 ): Promise<boolean> {
@@ -197,7 +202,7 @@ export async function togglePostLike(
   }
 }
 
-export async function getComments(postId: string): Promise<PostComment[]> {
+export async function getComments(postId: EntityId): Promise<PostComment[]> {
   const { data, error } = await supabase
     .from('post_comments')
     .select('*, profile:public_profiles(*)')
@@ -209,11 +214,11 @@ export async function getComments(postId: string): Promise<PostComment[]> {
 }
 
 export async function addComment(input: {
-  postId: string
+  postId: EntityId
   userId: string
-  profileId: string
+  profileId: EntityId
   content: string
-  parentCommentId?: string | null
+  parentCommentId?: EntityId | null
 }): Promise<PostComment> {
   const { data, error } = await supabase
     .from('post_comments')
@@ -231,7 +236,7 @@ export async function addComment(input: {
   return data as PostComment
 }
 
-export async function updateComment(commentId: string, content: string): Promise<void> {
+export async function updateComment(commentId: EntityId, content: string): Promise<void> {
   const { error } = await supabase
     .from('post_comments')
     .update({ content: content.trim() })
@@ -239,7 +244,7 @@ export async function updateComment(commentId: string, content: string): Promise
   if (error) throw new Error(error.message)
 }
 
-export async function deleteComment(commentId: string): Promise<void> {
+export async function deleteComment(commentId: EntityId): Promise<void> {
   const { error } = await supabase.from('post_comments').delete().eq('id', commentId)
   if (error) throw new Error(error.message)
 }

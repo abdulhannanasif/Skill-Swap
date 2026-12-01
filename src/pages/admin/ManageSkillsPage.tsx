@@ -9,7 +9,7 @@ import {
   adminUpdateSkillStatus,
   getAllSkillsAdmin,
 } from '../../services/adminService'
-import type { Skill, SkillStatus } from '../../types/database'
+import type { EntityId, Skill, SkillStatus } from '../../types/database'
 import { getErrorMessage } from '../../utils/format'
 import { Badge, statusBadgeVariant } from '../../components/common/Badge'
 import { Button } from '../../components/common/Button'
@@ -30,7 +30,7 @@ export function ManageSkillsPage() {
     queryFn: () => getAllSkillsAdmin(debounced, statusFilter),
   })
 
-  async function handleStatusChange(skillId: string, status: SkillStatus) {
+  async function handleStatusChange(skillId: EntityId, status: SkillStatus) {
     try {
       await adminUpdateSkillStatus(skillId, status)
       queryClient.invalidateQueries({ queryKey: ['admin-skills'] })

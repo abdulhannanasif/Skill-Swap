@@ -43,10 +43,10 @@ describe('Zod Form Validators', () => {
     expect(invalid.success).toBe(false)
   })
 
-  it('validates skill creation payload', () => {
+  it('validates skill creation payload with sequential or legacy category IDs', () => {
     const valid = skillFormSchema.safeParse({
       title: 'Python Programming for Beginners',
-      category_id: '10000000-0000-0000-0000-000000000001',
+      category_id: '1',
       description: 'Learn variables, functions, OOP, and real automation scripts step by step.',
       skill_level: 'Beginner',
       teaching_method: 'Both',
@@ -57,6 +57,20 @@ describe('Zod Form Validators', () => {
       status: 'published',
     })
     expect(valid.success).toBe(true)
+
+    const invalidCat = skillFormSchema.safeParse({
+      title: 'Python Programming for Beginners',
+      category_id: '0',
+      description: 'Learn variables, functions, OOP, and real automation scripts step by step.',
+      skill_level: 'Beginner',
+      teaching_method: 'Both',
+      availability: 'Weekends',
+      preferred_language: 'English',
+      session_duration: '60 mins',
+      exchange_type: 'Free',
+      status: 'published',
+    })
+    expect(invalidCat.success).toBe(false)
   })
 
   it('validates learning request, post, and contact schemas', () => {

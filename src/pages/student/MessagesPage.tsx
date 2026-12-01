@@ -13,7 +13,7 @@ import {
 } from '../../services/chatService'
 import type { Message } from '../../types/database'
 import { cn } from '../../lib/cn'
-import { formatRelativeTime, formatTime, getErrorMessage } from '../../utils/format'
+import { formatRelativeTime, formatTime, getErrorMessage, sameId } from '../../utils/format'
 import { Avatar } from '../../components/common/Avatar'
 import { Badge } from '../../components/common/Badge'
 import { Button } from '../../components/common/Button'
@@ -41,7 +41,7 @@ export function MessagesPage() {
     enabled: Boolean(user?.id) && isSupabaseConfigured,
   })
 
-  const activeConversation = conversations.find((c) => c.id === conversationId) ?? null
+  const activeConversation = conversations.find((c) => sameId(c.id, conversationId)) ?? null
 
   const {
     data: messages = [],
@@ -86,7 +86,7 @@ export function MessagesPage() {
         (payload) => {
           const incoming = payload.new as Message
           queryClient.setQueryData<Message[]>(['chat-messages', conversationId], (prev = []) => {
-            if (prev.some((m) => m.id === incoming.id)) return prev
+            if (prev.some((m) => sameId(m.id, incoming.id))) return prev
             return [...prev, incoming]
           })
           queryClient.invalidateQueries({ queryKey: ['conversations', user.id] })
@@ -106,7 +106,7 @@ export function MessagesPage() {
         (payload) => {
           const updated = payload.new as Message
           queryClient.setQueryData<Message[]>(['chat-messages', conversationId], (prev = []) =>
-            prev.map((m) => (m.id === updated.id ? updated : m))
+            prev.map((m) => (sameId(m.id, updated.id) ? updated : m))
           )
         }
       )
@@ -150,7 +150,7 @@ export function MessagesPage() {
     try {
       const created = await sendMessage(conversationId, user.id, textToSend)
       queryClient.setQueryData<Message[]>(['chat-messages', conversationId], (prev = []) => {
-        if (prev.some((m) => m.id === created.id)) return prev
+        if (prev.some((m) => sameId(m.id, created.id))) return prev
         return [...prev, created]
       })
       queryClient.invalidateQueries({ queryKey: ['conversations', user.id] })
@@ -207,7 +207,7 @@ export function MessagesPage() {
               </div>
             ) : (
               conversations.map((conv) => {
-                const isActive = conv.id === conversationId
+                const isActive = sameId(conv.id, conversationId)
                 return (
                   <button
                     key={conv.id}

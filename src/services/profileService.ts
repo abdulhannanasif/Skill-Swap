@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase'
-import type { LearningSkill, Profile, PublicProfile, SkillLevel } from '../types/database'
+import type { EntityId, LearningSkill, Profile, PublicProfile, SkillLevel } from '../types/database'
 
 export async function getMyProfile(userId: string): Promise<Profile | null> {
   const { data, error } = await supabase
@@ -12,7 +12,7 @@ export async function getMyProfile(userId: string): Promise<Profile | null> {
   return data as Profile | null
 }
 
-export async function getPublicProfileById(profileId: string): Promise<PublicProfile | null> {
+export async function getPublicProfileById(profileId: EntityId): Promise<PublicProfile | null> {
   const { data, error } = await supabase
     .from('public_profiles')
     .select('*')
@@ -95,7 +95,7 @@ export async function getLearningSkills(userId: string): Promise<LearningSkill[]
 
 export async function addLearningSkill(payload: {
   user_id: string
-  category_id: string | null
+  category_id: EntityId | null
   skill_name: string
   proficiency_target: SkillLevel
 }): Promise<LearningSkill> {
@@ -109,7 +109,7 @@ export async function addLearningSkill(payload: {
   return data as LearningSkill
 }
 
-export async function deleteLearningSkill(id: string): Promise<void> {
+export async function deleteLearningSkill(id: EntityId): Promise<void> {
   const { error } = await supabase.from('learning_skills').delete().eq('id', id)
   if (error) throw new Error(error.message)
 }

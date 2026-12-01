@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase'
-import type { LearningSession, SessionStatus } from '../types/database'
+import type { EntityId, LearningSession, SessionStatus } from '../types/database'
 
 export async function getMySessions(): Promise<LearningSession[]> {
   const { data, error } = await supabase
@@ -12,8 +12,8 @@ export async function getMySessions(): Promise<LearningSession[]> {
 }
 
 export async function createSession(input: {
-  connection_id: string
-  skill_id: string | null
+  connection_id: EntityId
+  skill_id: EntityId | null
   created_by: string
   scheduled_date: string
   scheduled_time: string
@@ -38,7 +38,7 @@ export async function createSession(input: {
 }
 
 export async function updateSessionStatus(
-  sessionId: string,
+  sessionId: EntityId,
   status: SessionStatus
 ): Promise<LearningSession> {
   const { data, error } = await supabase

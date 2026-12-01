@@ -1,14 +1,14 @@
 import { supabase } from '../lib/supabase'
-import type { Connection, LearningRequest, TeachingMethod } from '../types/database'
+import type { Connection, EntityId, LearningRequest, TeachingMethod } from '../types/database'
 import { getPublicProfilesByUserIds } from './profileService'
 
 export async function createLearningRequest(input: {
-  skillId: string
+  skillId: EntityId
   message: string
   preferredMethod: TeachingMethod
   preferredDatetime?: string
   additionalDetails?: string
-}): Promise<string> {
+}): Promise<EntityId> {
   const { data, error } = await supabase.rpc('create_learning_request', {
     p_skill_id: input.skillId,
     p_message: input.message,
@@ -18,13 +18,13 @@ export async function createLearningRequest(input: {
   })
 
   if (error) throw new Error(error.message)
-  return data as string
+  return data as EntityId
 }
 
 export async function respondToLearningRequest(
-  requestId: string,
+  requestId: EntityId,
   action: 'accept' | 'reject' | 'cancel' | 'complete'
-): Promise<{ status: string; connection_id?: string; conversation_id?: string }> {
+): Promise<{ status: string; connection_id?: EntityId; conversation_id?: EntityId }> {
   const { data, error } = await supabase.rpc('respond_to_learning_request', {
     p_request_id: requestId,
     p_action: action,
@@ -33,14 +33,14 @@ export async function respondToLearningRequest(
   if (error) throw new Error(error.message)
   return (data ?? { status: action }) as {
     status: string
-    connection_id?: string
-    conversation_id?: string
+    connection_id?: EntityId
+    conversation_id?: EntityId
   }
 }
 
 export async function getActiveRequestForSkill(
   learnerId: string,
-  skillId: string
+  skillId: EntityId
 ): Promise<LearningRequest | null> {
   const { data, error } = await supabase
     .from('learning_requests')
@@ -112,9 +112,9 @@ export async function getMyConnections(userId: string): Promise<Connection[]> {
       ),
   ])
 
-  const convByConnId = new Map<string, string>()
+  const convByConnId = new Map<string, EntityId>()
   for (const conv of convRes.data ?? []) {
-    convByConnId.set(conv.connection_id, conv.id)
+    convByConnId.set(String(conv.connection_id), conv.id as EntityId)
   }
 
   return connections.map((conn) => {
@@ -122,7 +122,7 @@ export async function getMyConnections(userId: string): Promise<Connection[]> {
     return {
       ...conn,
       other_profile: profileMap.get(otherId),
-      conversation_id: convByConnId.get(conn.id) ?? null,
+      conversation_id: convByConnId.get(String(conn.id)) ?? null,
     }
   })
 }
@@ -130,7 +130,7 @@ export async function getMyConnections(userId: string): Promise<Connection[]> {
 export async function getConnectionBetween(
   userId: string,
   otherUserId: string
-): Promise<{ connectionId: string; conversationId: string | null } | null> {
+): Promise<{ connectionId: EntityId; conversationId: EntityId | null } | null> {
   const { data, error } = await supabase
     .from('connections')
     .select('id')
@@ -151,12 +151,12 @@ export async function getConnectionBetween(
     .maybeSingle()
 
   return {
-    connectionId: data.id,
-    conversationId: conv?.id ?? null,
+    connectionId: data.id as EntityId,
+    conversationId: (conv?.id as EntityId | undefined) ?? null,
   }
 }
 
-export async function removeConnection(connectionId: string): Promise<void> {
+export async function removeConnection(connectionId: EntityId): Promise<void> {
   const { error } = await supabase.rpc('remove_connection', {
     p_connection_id: connectionId,
   })

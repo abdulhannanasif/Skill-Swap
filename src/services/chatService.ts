@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase'
-import type { ConversationMeta, Message } from '../types/database'
+import type { ConversationMeta, EntityId, Message } from '../types/database'
 
 export async function getMyConversations(): Promise<ConversationMeta[]> {
   const { data, error } = await supabase.rpc('get_my_conversations')
@@ -10,7 +10,7 @@ export async function getMyConversations(): Promise<ConversationMeta[]> {
   }))
 }
 
-export async function getMessages(conversationId: string, limit = 100): Promise<Message[]> {
+export async function getMessages(conversationId: EntityId, limit = 100): Promise<Message[]> {
   const { data, error } = await supabase
     .from('messages')
     .select('*')
@@ -23,7 +23,7 @@ export async function getMessages(conversationId: string, limit = 100): Promise<
 }
 
 export async function sendMessage(
-  conversationId: string,
+  conversationId: EntityId,
   senderId: string,
   messageText: string
 ): Promise<Message> {
@@ -44,7 +44,7 @@ export async function sendMessage(
   return data as Message
 }
 
-export async function markConversationRead(conversationId: string): Promise<void> {
+export async function markConversationRead(conversationId: EntityId): Promise<void> {
   const { error } = await supabase.rpc('mark_conversation_read', {
     p_conversation_id: conversationId,
   })

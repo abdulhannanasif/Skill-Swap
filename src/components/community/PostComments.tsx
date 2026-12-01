@@ -10,13 +10,13 @@ import {
   getComments,
   updateComment,
 } from '../../services/communityService'
-import type { PostComment } from '../../types/database'
-import { formatRelativeTime, getErrorMessage } from '../../utils/format'
+import type { EntityId, PostComment } from '../../types/database'
+import { formatRelativeTime, getErrorMessage, sameId } from '../../utils/format'
 import { Avatar } from '../common/Avatar'
 import { Button } from '../common/Button'
 
 interface PostCommentsProps {
-  postId: string
+  postId: EntityId
   onCountChanged: () => void
 }
 
@@ -27,7 +27,7 @@ export function PostComments({ postId, onCountChanged }: PostCommentsProps) {
 
   const [newComment, setNewComment] = useState('')
   const [replyTo, setReplyTo] = useState<PostComment | null>(null)
-  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editingId, setEditingId] = useState<EntityId | null>(null)
   const [editDraft, setEditDraft] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
@@ -60,7 +60,7 @@ export function PostComments({ postId, onCountChanged }: PostCommentsProps) {
     }
   }
 
-  async function handleSaveEdit(commentId: string) {
+  async function handleSaveEdit(commentId: EntityId) {
     if (!editDraft.trim()) return
     try {
       await updateComment(commentId, editDraft)
@@ -72,7 +72,7 @@ export function PostComments({ postId, onCountChanged }: PostCommentsProps) {
     }
   }
 
-  async function handleDelete(commentId: string) {
+  async function handleDelete(commentId: EntityId) {
     try {
       await deleteComment(commentId)
       queryClient.invalidateQueries({ queryKey: ['post-comments', postId] })
@@ -86,10 +86,11 @@ export function PostComments({ postId, onCountChanged }: PostCommentsProps) {
   const rootComments = comments.filter((c) => !c.parent_comment_id)
   const repliesByParent = new Map<string, PostComment[]>()
   for (const c of comments) {
-    if (c.parent_comment_id) {
-      const list = repliesByParent.get(c.parent_comment_id) ?? []
+    if (c.parent_comment_id != null) {
+      const parentKey = String(c.parent_comment_id)
+      const list = repliesByParent.get(parentKey) ?? []
       list.push(c)
-      repliesByParent.set(c.parent_comment_id, list)
+      repliesByParent.set(parentKey, list)
     }
   }
 
@@ -152,7 +153,7 @@ export function PostComments({ postId, onCountChanged }: PostCommentsProps) {
               </div>
             </div>
 
-            {editingId === comment.id ? (
+            {sameId(editingId, comment.id) ? (
               <div className="mt-2 flex gap-2">
                 <input
                   type="text"
@@ -173,7 +174,7 @@ export function PostComments({ postId, onCountChanged }: PostCommentsProps) {
           </div>
         </div>
 
-        {(repliesByParent.get(comment.id) ?? []).map((reply) => renderComment(reply, true))}
+        {(repliesByParent.get(String(comment.id)) ?? []).map((reply) => renderComment(reply, true))}
       </div>
     )
   }

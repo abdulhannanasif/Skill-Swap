@@ -210,7 +210,7 @@ SET search_path = public, pg_temp
 AS $$
 DECLARE
   v_caller UUID := (select auth.uid());
-  v_profile_id UUID;
+  v_profile_id BIGINT;
 BEGIN
   IF v_caller IS NOT NULL THEN
     SELECT id INTO v_profile_id
@@ -250,7 +250,7 @@ CREATE OR REPLACE FUNCTION private.create_notification(
   p_type TEXT,
   p_title TEXT,
   p_message TEXT,
-  p_related_entity_id UUID DEFAULT NULL,
+  p_related_entity_id BIGINT DEFAULT NULL,
   p_related_route TEXT DEFAULT ''
 )
 RETURNS VOID
@@ -296,20 +296,20 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION private.create_notification(UUID, UUID, TEXT, TEXT, TEXT, UUID, TEXT)
+REVOKE ALL ON FUNCTION private.create_notification(UUID, UUID, TEXT, TEXT, TEXT, BIGINT, TEXT)
   FROM PUBLIC, anon, authenticated;
 
 -- ----------------------------------------------------------------------------
 -- 6. Learning Request Workflow RPCs
 -- ----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.create_learning_request(
-  p_skill_id UUID,
+  p_skill_id BIGINT,
   p_message TEXT,
   p_preferred_method TEXT DEFAULT 'Both',
   p_preferred_datetime TEXT DEFAULT '',
   p_additional_details TEXT DEFAULT ''
 )
-RETURNS UUID
+RETURNS BIGINT
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public, private, pg_temp
@@ -318,7 +318,7 @@ DECLARE
   v_caller UUID := (select auth.uid());
   v_skill RECORD;
   v_learner_name TEXT;
-  v_request_id UUID;
+  v_request_id BIGINT;
 BEGIN
   IF v_caller IS NULL THEN
     RAISE EXCEPTION 'Authentication required';
@@ -400,7 +400,7 @@ END;
 $$;
 
 CREATE OR REPLACE FUNCTION public.respond_to_learning_request(
-  p_request_id UUID,
+  p_request_id BIGINT,
   p_action TEXT
 )
 RETURNS JSONB
@@ -414,8 +414,8 @@ DECLARE
   v_skill_title TEXT;
   v_teacher_name TEXT;
   v_learner_name TEXT;
-  v_connection_id UUID;
-  v_conversation_id UUID;
+  v_connection_id BIGINT;
+  v_conversation_id BIGINT;
 BEGIN
   IF v_caller IS NULL THEN
     RAISE EXCEPTION 'Authentication required';
@@ -458,8 +458,8 @@ BEGIN
     FROM public.connections
     WHERE LEAST(user_a, user_b) = LEAST(v_req.teacher_id, v_req.learner_id)
       AND GREATEST(user_a, user_b) = GREATEST(v_req.teacher_id, v_req.learner_id)
-      AND COALESCE(skill_id, '00000000-0000-0000-0000-000000000000'::uuid) =
-          COALESCE(v_req.skill_id, '00000000-0000-0000-0000-000000000000'::uuid)
+      AND COALESCE(skill_id, 0::bigint) =
+          COALESCE(v_req.skill_id, 0::bigint)
       AND status = 'active'
     LIMIT 1;
 
@@ -563,7 +563,7 @@ $$;
 -- ----------------------------------------------------------------------------
 -- 7. Connections Management RPC
 -- ----------------------------------------------------------------------------
-CREATE OR REPLACE FUNCTION public.remove_connection(p_connection_id UUID)
+CREATE OR REPLACE FUNCTION public.remove_connection(p_connection_id BIGINT)
 RETURNS VOID
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -646,7 +646,7 @@ CREATE TRIGGER trg_on_message_inserted
   AFTER INSERT ON public.messages
   FOR EACH ROW EXECUTE FUNCTION public.on_message_inserted();
 
-CREATE OR REPLACE FUNCTION public.mark_conversation_read(p_conversation_id UUID)
+CREATE OR REPLACE FUNCTION public.mark_conversation_read(p_conversation_id BIGINT)
 RETURNS VOID
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -685,13 +685,13 @@ $$;
 
 CREATE OR REPLACE FUNCTION public.get_my_conversations()
 RETURNS TABLE (
-  id UUID,
-  connection_id UUID,
+  id BIGINT,
+  connection_id BIGINT,
   connection_status TEXT,
-  skill_id UUID,
+  skill_id BIGINT,
   skill_title TEXT,
   other_user_id UUID,
-  other_profile_id UUID,
+  other_profile_id BIGINT,
   other_full_name TEXT,
   other_avatar_url TEXT,
   other_university TEXT,

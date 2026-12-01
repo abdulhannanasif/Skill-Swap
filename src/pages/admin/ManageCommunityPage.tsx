@@ -8,6 +8,7 @@ import {
   getAllCommentsAdmin,
   getAllPostsAdmin,
 } from '../../services/adminService'
+import type { EntityId } from '../../types/database'
 import { formatRelativeTime, getErrorMessage } from '../../utils/format'
 import { Badge } from '../../components/common/Badge'
 import { Button } from '../../components/common/Button'
@@ -20,7 +21,7 @@ export function ManageCommunityPage() {
   const [tab, setTab] = useState<'posts' | 'comments'>('posts')
   const [deleteTarget, setDeleteTarget] = useState<{
     type: 'post' | 'comment'
-    id: string
+    id: EntityId
     preview: string
   } | null>(null)
   const [busy, setBusy] = useState(false)
