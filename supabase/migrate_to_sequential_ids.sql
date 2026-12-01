@@ -26,7 +26,7 @@ JOIN tmp_real_profiles p ON p.user_id = r.user_id
 ORDER BY r.created_at ASC, r.id ASC;
 
 CREATE TEMP TABLE tmp_real_learning_skills ON COMMIT DROP AS
-SELECT ls.user_id, sc.slug AS category_slug, ls.skill_name, ls.desired_level, ls.notes, ls.created_at
+SELECT ls.user_id, sc.slug AS category_slug, ls.skill_name, ls.proficiency_target, ls.created_at
 FROM public.learning_skills ls
 JOIN tmp_real_profiles p ON p.user_id = ls.user_id
 LEFT JOIN public.skill_categories sc ON sc.id = ls.category_id
@@ -44,9 +44,7 @@ JOIN public.skill_categories sc ON sc.id = s.category_id
 WHERE s.status <> 'removed'
 ORDER BY s.created_at ASC, s.id ASC;
 
--- 2. Drop triggers & old UUID/record-returning signatures cleanly
-DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
-
+-- 2. Drop old UUID/record-returning signatures cleanly (on_auth_user_created uses CREATE OR REPLACE below)
 DROP FUNCTION IF EXISTS public.create_learning_request(UUID, TEXT, TEXT, TEXT, TEXT);
 DROP FUNCTION IF EXISTS public.create_learning_request(BIGINT, TEXT, TEXT, TEXT, TEXT);
 DROP FUNCTION IF EXISTS public.respond_to_learning_request(UUID, TEXT);
@@ -1973,16 +1971,57 @@ SELECT
 FROM tmp_real_profiles
 ORDER BY created_at ASC;
 
+-- Backfill any registered auth.users accounts that lost or lacked a profile row
+INSERT INTO public.profiles (
+  user_id, full_name, email, university, department, semester, student_id,
+  avatar_url, preferred_language, availability, preferred_learning_method,
+  is_demo, is_suspended, created_at, updated_at
+)
+SELECT
+  u.id,
+  COALESCE(
+    NULLIF(trim(u.raw_user_meta_data ->> 'full_name'), ''),
+    split_part(COALESCE(u.email, 'Student'), '@', 1)
+  ),
+  COALESCE(u.email, ''),
+  COALESCE(u.raw_user_meta_data ->> 'university', ''),
+  COALESCE(u.raw_user_meta_data ->> 'department', ''),
+  COALESCE(u.raw_user_meta_data ->> 'semester', ''),
+  COALESCE(u.raw_user_meta_data ->> 'student_id', ''),
+  COALESCE(u.raw_user_meta_data ->> 'avatar_url', ''),
+  COALESCE(NULLIF(u.raw_user_meta_data ->> 'preferred_language', ''), 'English'),
+  COALESCE(NULLIF(u.raw_user_meta_data ->> 'availability', ''), 'Flexible'),
+  COALESCE(NULLIF(u.raw_user_meta_data ->> 'preferred_learning_method', ''), 'Both'),
+  FALSE,
+  FALSE,
+  COALESCE(u.created_at, now()),
+  COALESCE(u.created_at, now())
+FROM auth.users u
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.profiles p WHERE p.user_id = u.id
+)
+ORDER BY u.created_at ASC;
+
 INSERT INTO public.user_roles (user_id, role, created_at)
 SELECT user_id, role, created_at
 FROM tmp_real_user_roles
-ORDER BY created_at ASC;
+ORDER BY created_at ASC
+ON CONFLICT (user_id, role) DO NOTHING;
+
+INSERT INTO public.user_roles (user_id, role, created_at)
+SELECT u.id, 'student', COALESCE(u.created_at, now())
+FROM auth.users u
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.user_roles r WHERE r.user_id = u.id
+)
+ORDER BY u.created_at ASC
+ON CONFLICT (user_id, role) DO NOTHING;
 
 INSERT INTO public.learning_skills (
-  user_id, category_id, skill_name, desired_level, notes, created_at
+  user_id, category_id, skill_name, proficiency_target, created_at
 )
 SELECT
-  rls.user_id, sc.id, rls.skill_name, rls.desired_level, rls.notes, rls.created_at
+  rls.user_id, sc.id, rls.skill_name, rls.proficiency_target, rls.created_at
 FROM tmp_real_learning_skills rls
 LEFT JOIN public.skill_categories sc ON sc.slug = rls.category_slug
 ORDER BY rls.created_at ASC;
