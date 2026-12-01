@@ -13,7 +13,7 @@ Every university student uses a single account to both **teach skills they know*
 ### Frontend
 - **React 19 + TypeScript + Vite**
 - **Tailwind CSS v4** (`@tailwindcss/vite`)
-- **React Router DOM** (with Cloudflare Pages SPA routing via `public/_redirects`)
+- **React Router DOM** (with Cloudflare SPA routing via `wrangler.jsonc` / automatic Pages fallback)
 - **TanStack Query** (caching, pagination, query invalidation)
 - **React Hook Form + Zod** (strict schema validation)
 - **Lucide React** (crisp UI icons)
@@ -35,9 +35,9 @@ Every university student uses a single account to both **teach skills they know*
 
 ```text
 ├── public/
-│   ├── _redirects                 # Cloudflare Pages SPA fallback (/* /index.html 200)
 │   ├── favicon.svg
 │   └── avatars/                   # Local SVG avatars for seeded showcase profiles
+├── wrangler.jsonc                 # Cloudflare Workers Static Assets SPA routing config
 ├── scripts/
 │   └── seed-demo-accounts.mjs     # Optional CLI script using public signUp() for demo users
 ├── supabase/
@@ -179,11 +179,10 @@ ON CONFLICT (user_id, role) DO NOTHING;
      - `VITE_SUPABASE_URL` = your Supabase project URL
      - `VITE_SUPABASE_ANON_KEY` = your Supabase anon/publishable key
    - **Node version (optional build env):** `NODE_VERSION = 22`
-4. **SPA Routing Fallback:** `public/_redirects` contains:
-   ```text
-   /* /index.html 200
-   ```
-   This guarantees direct navigation or browser refresh works on `/dashboard`, `/explore`, `/profile`, `/messages`, `/community`, and `/admin` without Cloudflare 404 errors.
+4. **SPA Routing Fallback:**
+   - **Cloudflare Pages:** Automatically serves `index.html` (`200 OK`) for client-side React Router routes when no `404.html` exists—do **not** add `/* /index.html 200` in `_redirects` (which triggers error `100324` on Cloudflare Workers/Wrangler).
+   - **Cloudflare Workers Static Assets:** Configured via [wrangler.jsonc](wrangler.jsonc) with `"not_found_handling": "single-page-application"`.
+   This guarantees direct navigation or browser refresh works on `/dashboard`, `/explore`, `/profile`, `/messages`, `/community`, and `/admin` without 404 errors.
 5. Update **Supabase -> Authentication -> URL Configuration** with your `.pages.dev` URL after the first deployment.
 
 Official docs: [https://developers.cloudflare.com/pages/](https://developers.cloudflare.com/pages/)
