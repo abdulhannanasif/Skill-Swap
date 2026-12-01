@@ -35,18 +35,16 @@ Every university student uses a single account to both **teach skills they know*
 
 ```text
 ├── public/
-│   ├── favicon.svg
-│   └── avatars/                   # Local SVG avatars for seeded showcase profiles
+│   └── favicon.svg
 ├── wrangler.jsonc                 # Cloudflare Workers Static Assets SPA routing config
-├── scripts/
-│   └── seed-demo-accounts.mjs     # Optional CLI script using public signUp() for demo users
 ├── supabase/
 │   ├── migrations/
 │   │   ├── 0001_initial_schema.sql
 │   │   ├── 0002_functions_and_triggers.sql
 │   │   ├── 0003_rls_policies.sql
-│   │   └── 0004_storage_buckets.sql
-│   └── seed.sql                   # 12 categories, 6 showcase profiles, 15 skills, 6 posts
+│   │   ├── 0004_storage_buckets.sql
+│   │   └── 0005_harden_function_privileges.sql
+│   └── seed.sql                   # Seeds the 12 core skill categories
 ├── src/
 │   ├── components/
 │   │   ├── common/                # Logo, Avatar, Badge, Button, ConfirmDialog, ReportModal, SessionCoordinator
@@ -114,15 +112,16 @@ Every university student uses a single account to both **teach skills they know*
 
 ## 4. Supabase Setup Guide (Free Plan)
 
-### Step A — Run Database Migrations & Seed Data
+### Step A — Run Database Migrations & Seed Categories
 In your **Supabase Dashboard -> SQL Editor**, run the files in order:
 1. `supabase/migrations/0001_initial_schema.sql`
 2. `supabase/migrations/0002_functions_and_triggers.sql`
 3. `supabase/migrations/0003_rls_policies.sql`
 4. `supabase/migrations/0004_storage_buckets.sql`
-5. `supabase/seed.sql`
+5. `supabase/migrations/0005_harden_function_privileges.sql`
+6. `supabase/seed.sql`
 
-> **Note on Demo Data:** `seed.sql` does **not** write fake rows into `auth.users`. Instead, it seeds all 12 categories, 6 showcase student profiles (`is_demo = TRUE`), 15 sample skills, and 6 community posts so the site is immediately populated for presentations.
+> **Production Data:** `seed.sql` seeds only the 12 core `skill_categories`. All student profiles, skills, learning requests, connections, chats, and community posts come strictly from real registered users.
 
 ### Step B — Authentication URL Configuration
 In **Supabase Dashboard -> Authentication -> URL Configuration**:
@@ -137,16 +136,7 @@ Password reset flows automatically redirect to `${window.location.origin}/reset-
 
 > **Presentation Tip:** In **Authentication -> Providers -> Email**, if you want instant signup without waiting for email confirmation during a live class/hackathon presentation, toggle **Confirm email** OFF temporarily (re-enable it for public production!).
 
-### Step C — Creating Interactive Demo Accounts
-Option 1 (Live Presentation): Register **Ahmed** and **Sara** directly via the `/signup` page.
-
-Option 2 (Automated CLI Script): With `.env` configured and email confirmation disabled for dev:
-```bash
-node scripts/seed-demo-accounts.mjs
-```
-This uses standard `supabase.auth.signUp()` with your public anon key to register interactive demo student accounts and publish live skills.
-
-### Step D — Promoting an Admin Account Securely
+### Step C — Promoting an Admin Account Securely
 Admin privileges cannot be assigned from the frontend. To promote an existing registered student to Admin, run in **Supabase SQL Editor**:
 ```sql
 INSERT INTO public.user_roles (user_id, role)
@@ -156,7 +146,7 @@ WHERE email = 'admin@university.edu'
 ON CONFLICT (user_id, role) DO NOTHING;
 ```
 
-### Step E — Free Plan Quota Optimization & Monitoring
+### Step D — Free Plan Quota Optimization & Monitoring
 - Queries use pagination (`range()`), debounced search (`350ms`), and `staleTime` caching via TanStack Query.
 - Realtime subscriptions subscribe **only** to the active conversation (`conversation_id=eq.<id>`) and the user's own notifications, unsubscribing cleanly on unmount.
 - Monitor database size, MAUs, storage, and realtime concurrent connections in **Supabase Dashboard -> Project Settings -> Usage** (free-tier limits and policies may change over time).

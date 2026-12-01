@@ -164,9 +164,9 @@ export function HomePage() {
                 <div className="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <Avatar src="/avatars/demo-1.svg" name="Ahmed Hassan" size="md" />
+                      <Avatar name="Peer Mentor" size="md" />
                       <div>
-                        <p className="text-sm font-bold text-slate-900">Ahmed • CS Junior</p>
+                        <p className="text-sm font-bold text-slate-900">Peer Mentor &bull; CS</p>
                         <p className="text-xs text-slate-500">Teaches Python Programming</p>
                       </div>
                     </div>
@@ -188,10 +188,10 @@ export function HomePage() {
                 <div className="rounded-2xl border border-blue-100 bg-blue-50/50 p-4">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <Avatar src="/avatars/demo-2.svg" name="Sara Naveed" size="md" />
+                      <Avatar name="Student Learner" size="md" />
                       <div>
-                        <p className="text-sm font-bold text-slate-900">Sara • Design Sophomore</p>
-                        <p className="text-xs text-slate-500">Learning Python • Teaches Figma UI/UX</p>
+                        <p className="text-sm font-bold text-slate-900">Student Learner &bull; Design</p>
+                        <p className="text-xs text-slate-500">Learning Python &bull; Teaches Figma UI/UX</p>
                       </div>
                     </div>
                     <Badge variant="cyan">Session Scheduled</Badge>
@@ -202,8 +202,8 @@ export function HomePage() {
                 <div className="rounded-2xl border border-slate-200/80 bg-slate-50 p-3.5">
                   <p className="text-xs text-slate-500">Private Realtime Chat</p>
                   <p className="mt-1 text-sm font-medium text-slate-800">
-                    &ldquo;Hey Sara! Let&rsquo;s meet Thursday at 4 PM in the CS Innovation Lab or
-                    on Zoom to build your first Python script.&rdquo;
+                    &ldquo;Let&rsquo;s meet Thursday at 4 PM in the campus lab or online to walk
+                    through your first project.&rdquo;
                   </p>
                 </div>
               </div>
@@ -326,8 +326,8 @@ export function HomePage() {
             <div className="mt-8">
               <EmptyState
                 icon={<Compass className="h-6 w-6" />}
-                title="Categories load from Supabase"
-                description="Run the SQL migrations and seed.sql to populate all 12 campus skill categories."
+                title="Skill categories unavailable"
+                description="Categories could not be loaded right now. Please refresh or check back soon."
               />
             </div>
           )}
@@ -367,7 +367,7 @@ export function HomePage() {
             <EmptyState
               icon={<Sparkles className="h-6 w-6" />}
               title="No published skills yet"
-              description="Once Supabase is connected and seeded, published student skills appear right here."
+              description="Be the first student on campus to share a skill you can teach!"
               action={
                 <Link to={isAuthenticated ? '/skills/add' : '/signup'}>
                   <Button>Publish First Skill</Button>

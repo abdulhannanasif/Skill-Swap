@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
-  <rect width="120" height="120" rx="60" fill="#DBEAFE"/>
-  <circle cx="60" cy="46" r="22" fill="#2563EB"/>
-  <path d="M22 108c4-20 19-32 38-32s34 12 38 32" fill="#1D4ED8"/>
-  <text x="60" y="53" text-anchor="middle" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="18">AM</text>
-</svg>

@@ -129,7 +129,6 @@ export function SkillDetailsPage() {
   }
 
   const isOwnSkill = Boolean(user?.id && skill.user_id === user.id)
-  const isDemoShowcase = !skill.user_id
   const teacher = skill.profile
 
   return (
@@ -309,15 +308,6 @@ export function SkillDetailsPage() {
                   My Teaching Skills
                 </Link>
                 .
-              </div>
-            ) : isDemoShowcase ? (
-              <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900">
-                <p className="font-semibold">Pre-seeded Showcase Listing</p>
-                <p className="mt-1">
-                  This listing showcases campus catalog variety. To send live learning requests and
-                  chat in realtime, open a skill published by a registered student account (or run{' '}
-                  <code className="font-mono">scripts/seed-demo-accounts.mjs</code>).
-                </p>
               </div>
             ) : existingRequest ? (
               <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">

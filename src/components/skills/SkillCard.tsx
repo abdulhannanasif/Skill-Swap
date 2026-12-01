@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Calendar, Globe, MapPin, Repeat, Sparkles } from 'lucide-react'
+import { ArrowRight, Calendar, Globe, MapPin, Repeat } from 'lucide-react'
 import type { Skill } from '../../types/database'
 import { Avatar } from '../common/Avatar'
 import { Badge } from '../common/Badge'
@@ -26,12 +26,6 @@ export function SkillCard({ skill }: { skill: Skill }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Badge variant="indigo">{categoryName}</Badge>
           <div className="flex items-center gap-1.5">
-            {skill.profile?.is_demo && (
-              <Badge variant="slate" className="text-[11px]">
-                <Sparkles className="h-3 w-3" />
-                Showcase
-              </Badge>
-            )}
             <Badge variant={skill.exchange_type === 'Free' ? 'emerald' : 'cyan'}>
               {skill.exchange_type === 'Skill Exchange' && <Repeat className="h-3 w-3" />}
               {skill.exchange_type}

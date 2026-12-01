@@ -179,7 +179,6 @@ export function ProfilePage() {
                   <h1 className="font-display text-2xl font-extrabold text-slate-900">
                     {activeProfile.full_name}
                   </h1>
-                  {activeProfile.is_demo && <Badge variant="slate">Showcase Profile</Badge>}
                 </div>
                 <p className="mt-0.5 text-sm font-medium text-slate-600">
                   {activeProfile.department || 'Student'} &middot;{' '}
